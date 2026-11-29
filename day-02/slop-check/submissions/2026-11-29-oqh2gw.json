@@ -1,0 +1,63 @@
+{
+ "t": 1795963497872,
+ "vw": 1528,
+ "score": "7/7",
+ "pins": [
+  {
+   "path": "main:2>div:1>div:1",
+   "fx": 0.9005555470784505,
+   "fy": 0.8289272978823893,
+   "label": "Purple to blue gradient",
+   "rule": "ai-color-palette",
+   "ok": true
+  },
+  {
+   "path": "main:2>div:1>div:1>span:1",
+   "fx": 0.09914353992836902,
+   "fy": 0.42307681491859594,
+   "label": "Small pill label above the headline",
+   "rule": "hero-eyebrow-chip",
+   "ok": true
+  },
+  {
+   "path": "main:2>section:4>div:1>div:3>div:2>p:1",
+   "fx": 0.2811926045549025,
+   "fy": 0.24816176934638245,
+   "label": "Thick coloured left border on cards",
+   "rule": "side-tab",
+   "ok": true
+  },
+  {
+   "path": "main:2>section:4>div:1>div:3>div:1>p:1",
+   "fx": 0.5403669864759533,
+   "fy": 0.2987132269154373,
+   "label": "Thick coloured left border on cards",
+   "rule": "side-tab",
+   "ok": true
+  },
+  {
+   "path": "main:2>section:2>div:1>div:3>article:2>div:1",
+   "fx": 0.8916664123535156,
+   "fy": 0.4638020197550456,
+   "label": "Icon tile above each card heading",
+   "rule": "icon-tile-stack",
+   "ok": true
+  },
+  {
+   "path": "main:2>section:2>div:1>div:3>article:3>div:1>svg:1",
+   "fx": 0.6272721724076704,
+   "fy": 0.5573862249200995,
+   "label": "Icon tile above each card heading",
+   "rule": "icon-tile-stack",
+   "ok": true
+  },
+  {
+   "path": "main:2>section:2>div:1>div:3>article:1>div:1",
+   "fx": 0.724999745686849,
+   "fy": 0.4846353530883789,
+   "label": "Icon tile above each card heading",
+   "rule": "icon-tile-stack",
+   "ok": true
+  }
+ ]
+}
