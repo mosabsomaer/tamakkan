@@ -1,0 +1,55 @@
+{
+ "t": 1796039619053,
+ "vw": 1366,
+ "score": "5/6",
+ "pins": [
+  {
+   "path": "main:2>section:4>div:1>div:3>div:2",
+   "fx": 0.008928571428571428,
+   "fy": 0.35827664399092973,
+   "label": "Thick coloured left border on cards",
+   "rule": "side-tab",
+   "ok": true
+  },
+  {
+   "path": "main:2>section:2>div:1>div:3>article:2>div:1",
+   "fx": 0.46875,
+   "fy": 0.17350260416666666,
+   "label": "Icon tile above each card heading",
+   "rule": "icon-tile-stack",
+   "ok": true
+  },
+  {
+   "path": "main:2>div:1>div:1>a:5",
+   "fx": 0.48479135243841126,
+   "fy": 0.606239460370995,
+   "label": "Purple to blue gradient",
+   "rule": "ai-color-palette",
+   "ok": true
+  },
+  {
+   "path": "main:2>div:1>div:1>span:1",
+   "fx": 0.3485926578930798,
+   "fy": 0.4168336673346693,
+   "label": "Small pill label above the headline",
+   "rule": "hero-eyebrow-chip",
+   "ok": true
+  },
+  {
+   "path": "main:2>div:1>div:1>a:4",
+   "fx": 0.5505978419364246,
+   "fy": 0.610204081632653,
+   "label": "Glowing card shadows",
+   "rule": "ai-color-palette",
+   "ok": false
+  },
+  {
+   "path": "main:2>div:1>div:1>h1:2",
+   "fx": 0.5225609756097561,
+   "fy": 0.16308689426482778,
+   "label": "Buzzwords: cutting-edge, empower",
+   "rule": "marketing-buzzword",
+   "ok": true
+  }
+ ]
+}
