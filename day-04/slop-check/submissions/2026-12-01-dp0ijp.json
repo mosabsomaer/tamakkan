@@ -1,0 +1,97 @@
+{
+ "t": 1796135547304,
+ "run": "ktlzyb",
+ "vw": 1528,
+ "score": "4/5",
+ "wrong": 0,
+ "undos": 55,
+ "zones": {
+  "italic-serif-display": "found",
+  "oversized-h1": "found",
+  "cream-palette": "found",
+  "numbered-section-labels": "found"
+ },
+ "ms": 922909,
+ "pins": [
+  {
+   "path": "header:1>div:1>span:1",
+   "fx": 0.3045190851890802,
+   "fy": 0.6928374696177222,
+   "t": 498606,
+   "opts": [
+    "Glowing halo behind a button",
+    "Numbers 01, 02, 03 above each section",
+    "Fake terminal with a blinking cursor"
+   ],
+   "res": "clean",
+   "label": "Looks fine",
+   "rule": null,
+   "ok": true,
+   "at": 501742
+  },
+  {
+   "path": "main:2>div:1>div:1>h1:2",
+   "fx": 0.10825000762939453,
+   "fy": 0.23015871360605616,
+   "t": 505385,
+   "opts": [
+    "Icon tile above each heading",
+    "Big italic serif headline",
+    "Fake terminal with a blinking cursor"
+   ],
+   "res": "found",
+   "label": "Big italic serif headline",
+   "rule": "italic-serif-display",
+   "ok": true,
+   "at": 507055
+  },
+  {
+   "path": "main:2>div:1>div:1>h1:2",
+   "fx": 0.40200000762939453,
+   "fy": 0.935626076247522,
+   "t": 509675,
+   "opts": [
+    "Headline is far too big",
+    "Big italic serif headline",
+    "Emoji used as icons"
+   ],
+   "res": "found",
+   "label": "Headline is far too big",
+   "rule": "oversized-h1",
+   "ok": true,
+   "at": 511962
+  },
+  {
+   "path": "main:2>div:1>div:1>h1:2",
+   "fx": 0.7445000076293945,
+   "fy": 0.5167548296791517,
+   "t": 516361,
+   "opts": [
+    "Headline is far too big",
+    "Warm beige background",
+    "Purple to blue background"
+   ],
+   "res": "found",
+   "label": "Warm beige background",
+   "rule": "cream-palette",
+   "ok": true,
+   "at": 517645
+  },
+  {
+   "path": "main:2>section:2>div:1>span:1",
+   "fx": 0.012288142058808925,
+   "fy": 0.5858588602552206,
+   "t": 810358,
+   "opts": [
+    "Logos scrolling forever",
+    "Thick coloured left border on cards",
+    "Numbers 01, 02, 03 above each section"
+   ],
+   "res": "found",
+   "label": "Numbers 01, 02, 03 above each section",
+   "rule": "numbered-section-labels",
+   "ok": true,
+   "at": 811714
+  }
+ ]
+}
