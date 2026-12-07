@@ -5,6 +5,9 @@
     "includes": [
       "**",
       "!node_modules",
+      "!!starter",
+      "!.vercel",
+      "!next-env.d.ts",
       "!**/.next",
       "!server/db/migrations",
       "!components/ui",

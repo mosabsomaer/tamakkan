@@ -1,8 +1,24 @@
 import { z } from 'zod'
 
+// The space is in Libya, so "today" is the calendar day there, not on the
+// server (Vercel runs in UTC) and not in the visitor's browser.
+const SPACE_TIME_ZONE = 'Africa/Tripoli'
+
+// Today at the space as YYYY-MM-DD ('en-CA' formats dates that way)
+export function todayAtSpace(now = new Date()) {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: SPACE_TIME_ZONE,
+  }).format(now)
+}
+
 export const createBookingSchema = z.object({
   spaceId: z.uuid({ error: 'Choose a space' }),
-  date: z.iso.date({ error: 'Choose a date' }),
+  date: z.iso
+    .date({ error: 'Choose a date', abort: true })
+    // YYYY-MM-DD strings sort like the dates they name
+    .refine((date) => date >= todayAtSpace(), {
+      error: 'Choose today or a later date',
+    }),
   email: z.email({
     error: 'Enter a valid email address, like you@example.com',
   }),

@@ -1,7 +1,7 @@
 'use client'
 
 import { useMutation, useQuery } from '@tanstack/react-query'
-import { type FormEvent, useState } from 'react'
+import { type FormEvent, useEffect, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import {
   Card,
@@ -26,6 +26,8 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { api } from '@/lib/api-client'
+// The same "today" the server checks, so the date picker and the API agree
+import { todayAtSpace } from '@/server/validation/bookings'
 
 type BookingInput = {
   spaceId: string
@@ -56,19 +58,16 @@ const brandTitle = 'text-xl font-bold tracking-tight'
 // White fields with a taller touch target, so text and errors stay easy to read
 const fieldBox = 'h-10 bg-white'
 
-// Today in the visitor's own timezone, as YYYY-MM-DD for <input type="date">
-function today() {
-  const d = new Date()
-  d.setMinutes(d.getMinutes() - d.getTimezoneOffset())
-  return d.toISOString().slice(0, 10)
-}
-
 export function BookingForm() {
   const [spaceId, setSpaceId] = useState('')
   const [date, setDate] = useState('')
   const [email, setEmail] = useState('')
   const [name, setName] = useState('')
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({})
+  // This page is prerendered at build time, so "today" must be read in the
+  // browser after it loads. Read during render, it would stay the build day.
+  const [minDate, setMinDate] = useState<string>()
+  useEffect(() => setMinDate(todayAtSpace()), [])
 
   const spacesQuery = useQuery({
     queryKey: ['spaces'],
@@ -281,7 +280,7 @@ export function BookingForm() {
                 id="date"
                 className={fieldBox}
                 type="date"
-                min={today()}
+                min={minDate}
                 value={date}
                 onChange={(e) => edit('date', setDate)(e.target.value)}
                 aria-invalid={!!fieldErrors.date}
