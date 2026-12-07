@@ -1,0 +1,288 @@
+'use client'
+
+import { useMutation, useQuery } from '@tanstack/react-query'
+import { type FormEvent, useState } from 'react'
+import { Button } from '@/components/ui/button'
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card'
+import {
+  Field,
+  FieldError,
+  FieldGroup,
+  FieldLabel,
+} from '@/components/ui/field'
+import { Input } from '@/components/ui/input'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import { api } from '@/lib/api-client'
+
+type BookingInput = {
+  spaceId: string
+  date: string
+  email: string
+  name: string
+}
+type FieldName = keyof BookingInput
+type FieldErrors = Partial<Record<FieldName, string[]>>
+
+// A refused booking: the status code and, for a 400, the server's field errors
+class BookingError extends Error {
+  constructor(
+    readonly status: number,
+    readonly fields: FieldErrors = {}
+  ) {
+    super(`Booking failed with HTTP ${status}`)
+  }
+}
+
+function errorsFor(messages?: string[]) {
+  return messages?.map((message) => ({ message }))
+}
+
+// Today in the visitor's own timezone, as YYYY-MM-DD for <input type="date">
+function today() {
+  const d = new Date()
+  d.setMinutes(d.getMinutes() - d.getTimezoneOffset())
+  return d.toISOString().slice(0, 10)
+}
+
+export function BookingForm() {
+  const [spaceId, setSpaceId] = useState('')
+  const [date, setDate] = useState('')
+  const [email, setEmail] = useState('')
+  const [name, setName] = useState('')
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({})
+
+  const spacesQuery = useQuery({
+    queryKey: ['spaces'],
+    queryFn: async () => {
+      const res = await api.spaces.$get()
+      if (!res.ok) throw new Error(`HTTP ${res.status}`)
+      return (await res.json()).spaces
+    },
+  })
+
+  const booking = useMutation({
+    mutationFn: async (input: BookingInput) => {
+      const res = await api.bookings.$post({ json: input })
+      if (res.status === 201) return (await res.json()).booking
+      const body = (await res.json().catch(() => ({}))) as {
+        fields?: FieldErrors
+      }
+      throw new BookingError(res.status, body.fields)
+    },
+    onMutate: () => setFieldErrors({}),
+    onError: (error) => {
+      if (error instanceof BookingError && error.status === 400) {
+        setFieldErrors(error.fields)
+      }
+    },
+  })
+
+  // Editing a field clears the server's complaint about that field
+  function edit(field: FieldName, setter: (value: string) => void) {
+    return (value: string) => {
+      setter(value)
+      setFieldErrors(({ [field]: _, ...rest }) => rest)
+    }
+  }
+
+  function onSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    booking.mutate({ spaceId, date, email, name })
+  }
+
+  function bookAnother() {
+    booking.reset()
+    setDate('')
+  }
+
+  const spaces = spacesQuery.data ?? []
+  const formError = (() => {
+    const error = booking.error
+    if (!error) return null
+    if (!(error instanceof BookingError)) {
+      return 'Could not reach the server. Check your connection and try again.'
+    }
+    if (error.status === 400) return null // shown next to each field
+    if (error.status === 409) {
+      return 'This space is full on that date. Pick another day or space.'
+    }
+    return 'Something went wrong on our side. Please try again.'
+  })()
+
+  if (booking.isSuccess) {
+    const space = spaces.find((s) => s.id === booking.data.spaceId)
+    return (
+      <Card>
+        <CardHeader>
+          <CardTitle>Booked!</CardTitle>
+          <CardDescription>See you at reception.</CardDescription>
+        </CardHeader>
+        <CardContent className="grid gap-1 text-sm">
+          {booking.data.name && (
+            <p>
+              <span className="text-muted-foreground">Name:</span>{' '}
+              {booking.data.name}
+            </p>
+          )}
+          <p>
+            <span className="text-muted-foreground">Space:</span>{' '}
+            {space?.name ?? 'Your space'}
+          </p>
+          <p>
+            <span className="text-muted-foreground">Date:</span>{' '}
+            {booking.data.date}
+          </p>
+          <p>
+            <span className="text-muted-foreground">Confirmation to:</span>{' '}
+            {booking.data.email}
+          </p>
+        </CardContent>
+        <CardFooter>
+          <Button variant="outline" onClick={bookAnother}>
+            Book another
+          </Button>
+        </CardFooter>
+      </Card>
+    )
+  }
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Book a space</CardTitle>
+        <CardDescription>
+          Choose a space and a day. Reception sees your booking right away.
+        </CardDescription>
+      </CardHeader>
+      <CardContent>
+        <form id="booking-form" onSubmit={onSubmit} noValidate>
+          <FieldGroup>
+            <Field data-invalid={!!fieldErrors.name}>
+              <FieldLabel htmlFor="name">
+                Full name
+                <span className="font-normal text-muted-foreground">
+                  (optional)
+                </span>
+              </FieldLabel>
+              <Input
+                id="name"
+                autoComplete="name"
+                placeholder="So reception can greet you"
+                maxLength={100}
+                value={name}
+                onChange={(e) => edit('name', setName)(e.target.value)}
+                aria-invalid={!!fieldErrors.name}
+              />
+              <FieldError errors={errorsFor(fieldErrors.name)} />
+            </Field>
+
+            <Field data-invalid={!!fieldErrors.email}>
+              <FieldLabel htmlFor="email">Email</FieldLabel>
+              <Input
+                id="email"
+                type="email"
+                autoComplete="email"
+                placeholder="you@example.com"
+                value={email}
+                onChange={(e) => edit('email', setEmail)(e.target.value)}
+                aria-invalid={!!fieldErrors.email}
+              />
+              <FieldError errors={errorsFor(fieldErrors.email)} />
+            </Field>
+
+            <Field data-invalid={!!fieldErrors.spaceId}>
+              <FieldLabel htmlFor="spaceId">Space</FieldLabel>
+              <Select
+                items={spaces.map((s) => ({ value: s.id, label: s.name }))}
+                value={spaceId || null}
+                onValueChange={(value) =>
+                  edit('spaceId', setSpaceId)(String(value ?? ''))
+                }
+                disabled={!spaces.length}
+              >
+                <SelectTrigger
+                  id="spaceId"
+                  className="w-full"
+                  aria-invalid={!!fieldErrors.spaceId}
+                >
+                  <SelectValue
+                    placeholder={
+                      spacesQuery.isPending
+                        ? 'Loading spaces…'
+                        : 'Choose a space'
+                    }
+                  />
+                </SelectTrigger>
+                <SelectContent>
+                  {spaces.map((s) => (
+                    <SelectItem key={s.id} value={s.id}>
+                      {s.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              {spacesQuery.isError && (
+                <FieldError>
+                  Could not load the spaces.{' '}
+                  <button
+                    type="button"
+                    className="underline"
+                    onClick={() => spacesQuery.refetch()}
+                  >
+                    Try again
+                  </button>
+                </FieldError>
+              )}
+              <FieldError errors={errorsFor(fieldErrors.spaceId)} />
+            </Field>
+
+            <Field data-invalid={!!fieldErrors.date}>
+              <FieldLabel htmlFor="date">Date</FieldLabel>
+              <Input
+                id="date"
+                type="date"
+                min={today()}
+                value={date}
+                onChange={(e) => edit('date', setDate)(e.target.value)}
+                aria-invalid={!!fieldErrors.date}
+              />
+              <FieldError errors={errorsFor(fieldErrors.date)} />
+            </Field>
+
+            {formError && (
+              <p
+                role="alert"
+                className="rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive"
+              >
+                {formError}
+              </p>
+            )}
+          </FieldGroup>
+        </form>
+      </CardContent>
+      <CardFooter>
+        <Button
+          type="submit"
+          form="booking-form"
+          className="w-full"
+          disabled={booking.isPending || !spaces.length}
+        >
+          {booking.isPending ? 'Booking…' : 'Book'}
+        </Button>
+      </CardFooter>
+    </Card>
+  )
+}
