@@ -50,6 +50,12 @@ function errorsFor(messages?: string[]) {
   return messages?.map((message) => ({ message }))
 }
 
+// The brand frame: a red bar along the top of every card, square title type
+const brandCard = 'border-t-4 border-brand shadow-sm'
+const brandTitle = 'text-xl font-bold tracking-tight'
+// White fields with a taller touch target, so text and errors stay easy to read
+const fieldBox = 'h-10 bg-white'
+
 // Today in the visitor's own timezone, as YYYY-MM-DD for <input type="date">
 function today() {
   const d = new Date()
@@ -125,12 +131,18 @@ export function BookingForm() {
   if (booking.isSuccess) {
     const space = spaces.find((s) => s.id === booking.data.spaceId)
     return (
-      <Card>
-        <CardHeader>
-          <CardTitle>Booked!</CardTitle>
+      <Card className={brandCard}>
+        <CardHeader className="grid-cols-[auto_1fr] items-center gap-x-3">
+          <span
+            aria-hidden
+            className="row-span-2 grid size-10 place-items-center bg-brand text-lg font-bold text-white"
+          >
+            ✓
+          </span>
+          <CardTitle className={brandTitle}>Booked!</CardTitle>
           <CardDescription>See you at reception.</CardDescription>
         </CardHeader>
-        <CardContent className="grid gap-1 text-sm">
+        <CardContent className="grid gap-2 border-l-3 border-brand text-sm">
           {booking.data.name && (
             <p>
               <span className="text-muted-foreground">Name:</span>{' '}
@@ -151,7 +163,11 @@ export function BookingForm() {
           </p>
         </CardContent>
         <CardFooter>
-          <Button variant="outline" onClick={bookAnother}>
+          <Button
+            variant="outline"
+            onClick={bookAnother}
+            className="h-10 w-full border-brand font-semibold text-brand hover:bg-accent hover:text-brand-deep"
+          >
             Book another
           </Button>
         </CardFooter>
@@ -160,15 +176,23 @@ export function BookingForm() {
   }
 
   return (
-    <Card>
+    <Card className={brandCard}>
       <CardHeader>
-        <CardTitle>Book a space</CardTitle>
+        <p className="text-[0.65rem] font-bold tracking-[0.2em] text-brand uppercase">
+          360 · Reception
+        </p>
+        <CardTitle className={brandTitle}>Book a space</CardTitle>
         <CardDescription>
           Choose a space and a day. Reception sees your booking right away.
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <form id="booking-form" onSubmit={onSubmit} noValidate>
+        <form
+          id="booking-form"
+          onSubmit={onSubmit}
+          noValidate
+          aria-busy={booking.isPending}
+        >
           <FieldGroup>
             <Field data-invalid={!!fieldErrors.name}>
               <FieldLabel htmlFor="name">
@@ -179,6 +203,7 @@ export function BookingForm() {
               </FieldLabel>
               <Input
                 id="name"
+                className={fieldBox}
                 autoComplete="name"
                 placeholder="So reception can greet you"
                 maxLength={100}
@@ -193,6 +218,7 @@ export function BookingForm() {
               <FieldLabel htmlFor="email">Email</FieldLabel>
               <Input
                 id="email"
+                className={fieldBox}
                 type="email"
                 autoComplete="email"
                 placeholder="you@example.com"
@@ -215,7 +241,7 @@ export function BookingForm() {
               >
                 <SelectTrigger
                   id="spaceId"
-                  className="w-full"
+                  className="w-full bg-white data-[size=default]:h-10"
                   aria-invalid={!!fieldErrors.spaceId}
                 >
                   <SelectValue
@@ -253,6 +279,7 @@ export function BookingForm() {
               <FieldLabel htmlFor="date">Date</FieldLabel>
               <Input
                 id="date"
+                className={fieldBox}
                 type="date"
                 min={today()}
                 value={date}
@@ -265,7 +292,7 @@ export function BookingForm() {
             {formError && (
               <p
                 role="alert"
-                className="rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive"
+                className="rounded-sm border border-destructive/30 border-l-4 border-l-destructive bg-destructive/5 px-3 py-2 text-sm font-medium text-destructive"
               >
                 {formError}
               </p>
@@ -277,7 +304,7 @@ export function BookingForm() {
         <Button
           type="submit"
           form="booking-form"
-          className="w-full"
+          className="h-11 w-full font-bold tracking-[0.15em] uppercase hover:bg-brand-deep"
           disabled={booking.isPending || !spaces.length}
         >
           {booking.isPending ? 'Booking…' : 'Book'}
